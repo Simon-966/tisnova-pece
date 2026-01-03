@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hodnocení potřeby tísňové péče</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --light: #f4f7f6;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--light);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); }
+        .intro { font-size: 1.1em; margin-bottom: 30px; color: #666; }
+
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question p { font-weight: bold; font-size: 1.2em; margin-bottom: 10px; }
+
+        label {
+            display: block;
+            background: #f9f9f9;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        label:hover { background: #eef2f3; }
+
+        input[type="radio"] { margin-right: 15px; transform: scale(1.2); }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover { background: #2980b9; }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+        }
+
+        .risk-low { background-color: #d4edda; color: #155724; border: 2px solid var(--success); }
+        .risk-medium { background-color: #fff3cd; color: #856404; border: 2px solid var(--warning); }
+        .risk-high { background-color: #f8d7da; color: #721c24; border: 2px solid var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Posouzení potřeby tísňové péče</h1>
+    <p class="intro">Tento krátký test slouží k orientačnímu zjištění, zda je pro seniora vhodná služba tísňového volání (SOS tlačítko).</p>
+
+    <form id="evalForm">
+        <div class="question">
+            <p>1. Jak často bývá senior doma sám?</p>
+            <label><input type="radio" name="q1" value="0" required> Skoro nikdy (žije s rodinou)</label>
+            <label><input type="radio" name="q1" value="2"> Část dne je o samotě</label>
+            <label><input type="radio" name="q1" value="5"> Žije zcela sám/sama</label>
+        </div>
+
+        <div class="question">
+            <p>2. Měl senior v posledním roce pád nebo úraz?</p>
+            <label><input type="radio" name="q2" value="0" required> Ne, žádný pád</label>
+            <label><input type="radio" name="q2" value="3"> Jeden lehký pád</label>
+            <label><input type="radio" name="q2" value="6"> Opakované pády nebo hospitalizace</label>
+        </div>
+
+        <div class="question">
+            <p>3. Jaká je mobilita seniora v domácnosti?</p>
+            <label><input type="radio" name="q3" value="0" required> Pohybuje se bez omezení</label>
+            <label><input type="radio" name="q3" value="2"> S obtížemi (hůl, přidržování se nábytku)</label>
+            <label><input type="radio" name="q3" value="4"> Velmi omezená (chodítko, riziko uvíznutí)</label>
+        </div>
+
+        <div class="question">
+            <p>4. Trpí senior chronickým onemocněním (srdce, cukrovka, epilepsie)?</p>
+            <label><input type="radio" name="q4" value="0" required> Ne, žádná vážná diagnóza</label>
+            <label><input type="radio" name="q4" value="3"> Ano, stabilizované onemocnění</label>
+            <label><input type="radio" name="q4" value="5"> Ano, časté náhlé zhoršení stavu</label>
+        </div>
+
+        <div class="question">
+            <p>5. Je schopen si v případě nouze sám přivolat pomoc telefonem?</p>
+            <label><input type="radio" name="q5" value="0" required> Ano, bez problémů</label>
+            <label><input type="radio" name="q5" value="3"> S obtížemi (špatně vidí, zapomíná kde je mobil)</label>
+            <label><input type="radio" name="q5" value="6"> Pravděpodobně ne (dezorientace, panika)</label>
+        </div>
+
+        <button type="button" onclick="evaluateRisk()">Vyhodnotit riziko</button>
+    </form>
+
+    <div id="result">
+        <h2 id="resultTitle"></h2>
+        <p id="resultDesc"></p>
+        <p><strong>Upozornění:</strong> Tento výsledek je pouze orientační a nenahrazuje odborné lékařské posouzení.</p>
+    </div>
+</div>
+
+<script>
+    function evaluateRisk() {
+        const form = document.getElementById('evalForm');
+        const formData = new FormData(form);
+        let score = 0;
+        let answered = 0;
+
+        for (let value of formData.values()) {
+            score += parseInt(value);
+            answered++;
+        }
+
+        if (answered < 5) {
+            alert("Prosím, odpovězte na všechny otázky.");
+            return;
+        }
+
+        const resultDiv = document.getElementById('result');
+        const title = document.getElementById('resultTitle');
+        const desc = document.getElementById('resultDesc');
+        
+        resultDiv.style.display = 'block';
+        resultDiv.className = ''; // Reset class
+
+        if (score <= 5) {
+            title.innerText = "Nízké riziko";
+            desc.innerText = "Situace se zdá být stabilní. Tísňová péče není v tuto chvíli nezbytná, ale doporučujeme pravidelný kontakt s rodinou.";
+            resultDiv.classList.add('risk-low');
+        } else if (score <= 12) {
+            title.innerText = "Střední riziko";
+            desc.innerText = "Existují faktory, které mohou vést ke krizové situaci. Doporučujeme zvážit pořízení SOS tlačítka jako preventivní opatření.";
+            resultDiv.classList.add('risk-medium');
+        } else {
+            title.innerText = "Vysoké riziko";
+            desc.innerText = "Důrazně doporučujeme zavedení služby tísňové péče. Senior je ohrožen náhlou událostí, kterou by nemusel být schopen sám vyřešit.";
+            resultDiv.classList.add('risk-high');
+        }
+
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
